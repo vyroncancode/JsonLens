@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JSONLENS – See your data differently</title>
+<meta name="claude:search" content="JSONLENS is a browser-only JSON workspace: paste JSON, format, validate, minify, search keys and values, browse a collapsible tree, copy and download. Dark interface with emerald accents, like a code editor plus a JSON viewer. Nothing is uploaded.">
+<meta name="description" content="JSONLENS: format, validate, minify and explore JSON in your browser. Nothing leaves your machine.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090a'/%3E%3Cg fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='28' r='20'/%3E%3Cpath d='M42.5 42.5 56 56M25 19C21 19 21 22 21 25c0 2-1 3-2.5 3C20 28 21 29 21 31c0 3 0 6 4 6M31 19c4 0 4 3 4 6 0 2 1 3 2.5 3-1.5 0-2.5 1-2.5 3 0 3 0 6-4 6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090a;--p:#0c1113;--p2:#10171a;--bd:#1a2327;--tx:#e8eeed;--mu:#7d8b8f;--em:#10b981;--em2:#34d399;--cy:#22d3ee;--er:#fb7185;--ui:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--mo:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 var(--ui);display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 15% -5%,#10b98126,transparent 70%),radial-gradient(50% 40% at 100% 0,#22d3ee14,transparent 70%)}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--bd);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+.brand .lg{width:34px;height:34px;transition:transform .5s cubic-bezier(.2,.9,.3,1.4)}
+.brand:hover .lg{transform:rotate(-12deg) scale(1.08)}
+.wm{font-weight:700;letter-spacing:.14em;font-size:17px}
+.wm span{background:linear-gradient(90deg,var(--em2),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--mu);font-size:13px;padding-left:16px;border-left:1px solid var(--bd)}
+.sp1{flex:1}
+.by{color:var(--mu);text-decoration:none;font-size:13px;display:flex;gap:6px;align-items:center;padding:6px 11px;border:1px solid var(--bd);border-radius:99px;transition:.2s}
+.by:hover{color:var(--tx);border-color:var(--em);box-shadow:0 0 18px #10b98133}
+.by svg{width:13px;height:13px;fill:currentColor}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 18px;overflow-x:auto;border-bottom:1px solid var(--bd);scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.b{border:1px solid var(--bd);background:var(--p2);border-radius:9px;padding:7px 13px;cursor:pointer;white-space:nowrap;font-size:13.5px;transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
+.b:hover{border-color:#2b3b40;transform:translateY(-1px);background:#142026}
+.b:active{transform:none}
+.b.p{background:linear-gradient(135deg,var(--em),#0ea5a0);border-color:transparent;color:#03140e;font-weight:600}
+.b.p:hover{box-shadow:0 6px 22px #10b9814d;background:linear-gradient(135deg,var(--em2),var(--cy))}
+.b kbd{font:11px var(--mo);opacity:.6;margin-left:6px}
+select.b{padding-right:6px}
+.gap{flex:1}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd)}
+.pane{background:var(--p);display:flex;flex-direction:column;min-width:0;min-height:0}
+.ph{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mu);letter-spacing:.08em;text-transform:uppercase;min-height:45px}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;border-radius:7px;padding:5px 10px;cursor:pointer;color:var(--mu);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.tabs button.on{background:#10b9811f;color:var(--em2)}
+.ew{display:flex;flex:1;min-height:0}
+#gut{width:54px;padding:14px 10px 30px 0;text-align:right;color:#35444a;overflow:hidden;white-space:pre;font:13px/20px var(--mo);user-select:none;border-right:1px solid var(--bd);flex:none}
+#ed{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--tx);font:13px/20px var(--mo);padding:14px;white-space:pre;overflow:auto;tab-size:2;min-width:0}
+#ed::placeholder{color:#3b4a50}
+#ed::selection,#fp::selection{background:#10b98155}
+.out{position:relative}
+#sr{flex:1;max-width:260px;margin-left:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;font-size:13px;outline:0;text-transform:none;letter-spacing:0;transition:.2s}
+#sr:focus{border-color:var(--em);box-shadow:0 0 0 3px #10b98122}
+.body{flex:1;min-height:0;overflow:auto;position:relative}
+#tree{padding:12px 14px 40px;font:13px/22px var(--mo)}
+.n>.k{margin-left:11px;padding-left:12px;border-left:1px solid #1b272c;display:none}
+.n.open>.k{display:block;animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(-3px)}to{opacity:1}}
+.r{display:flex;align-items:baseline;gap:6px;border-radius:5px;padding:0 4px;white-space:nowrap}
+.r:hover{background:#ffffff0a}
+.r .c{width:14px;flex:none;align-self:center;height:14px;position:relative;cursor:pointer}
+.r .c::before{content:"";position:absolute;left:3px;top:3px;border:4px solid transparent;border-left:6px solid var(--mu);transition:transform .15s}
+.n.open>.r .c::before{transform:rotate(90deg) translate(1px,-3px)}
+.r.l{padding-left:24px}
+.key{color:#7cc4ff;cursor:copy}.ix{color:#586a70;cursor:copy}.co{color:#586a70}
+.s{color:#6ee7b7;overflow:hidden;text-overflow:ellipsis}.nu{color:#fbbf24}.bo{color:#c4b5fd}.z{color:var(--er)}
+.br{color:#aab6b9}.sm{color:#4d5e64;font-size:11.5px}
+.mr{margin:4px 0 6px 26px;display:none}.mr button{background:none;border:1px dashed #2a3b41;color:var(--mu);border-radius:7px;padding:2px 10px;cursor:pointer;font:12px var(--mo)}
+.hit>.r{animation:hit 1.8s ease}
+@keyframes hit{0%,60%{background:#10b98138;outline:1px solid var(--em)}100%{background:none;outline:1px solid transparent}}
+.fv{display:none;min-height:100%}.fv.on{display:flex}
+#fg{padding:14px 10px 30px 0;width:54px;text-align:right;color:#35444a;font:13px/20px var(--mo);white-space:pre;flex:none;user-select:none;border-right:1px solid var(--bd)}
+#fp{margin:0;padding:14px;font:13px/20px var(--mo);flex:1}
+.note{padding:10px 14px;color:var(--mu);font-size:12px}
+.emp,.errc{display:none;margin:9% auto 0;max-width:380px;text-align:center;padding:0 22px}
+.emp.on,.errc.on{display:block;animation:fi .4s ease}
+.emp svg{width:64px;height:64px;opacity:.9;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.emp h3,.errc h3{margin:14px 0 6px;font-size:18px}.emp p{margin:0 0 16px;color:var(--mu)}
+.errc{text-align:left;max-width:520px;border:1px solid #fb718555;background:#fb71850d;border-radius:12px;padding:16px 18px;margin-top:28px}
+.errc h3{color:var(--er);margin:0 0 6px;font-size:15px}
+.errc pre{margin:10px 0;padding:10px;background:var(--bg);border-radius:8px;font:12.5px/1.5 var(--mo);overflow:auto;color:#cbd5d6}
+.errc p{margin:4px 0;color:#cbd5d6}
+#res{position:absolute;left:10px;right:10px;top:8px;max-height:60%;overflow:auto;background:#0b1114f2;border:1px solid #24343a;border-radius:12px;box-shadow:0 20px 50px #000a;display:none;z-index:5;backdrop-filter:blur(10px)}
+#res.on{display:block;animation:fi .2s}
+#res div{padding:7px 12px;cursor:pointer;font:12.5px var(--mo);display:flex;gap:10px;border-bottom:1px solid #131d21}
+#res div:hover{background:#10b9811a}#res i{font-style:normal;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#res .h{cursor:default;color:var(--mu);font-family:var(--ui)}
+footer{display:flex;gap:14px;align-items:center;padding:8px 18px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--mu);flex-wrap:wrap}
+footer a{color:var(--em2);text-decoration:none}footer a:hover{text-decoration:underline}
+.st{display:flex;align-items:center;gap:8px;color:var(--tx)}
+.dot{width:8px;height:8px;border-radius:50%;background:#4b5b60}
+.st.ok .dot{background:var(--em);animation:pu 2s infinite}.st.bad .dot{background:var(--er)}
+@keyframes pu{0%{box-shadow:0 0 0 0 #10b98188}100%{box-shadow:0 0 0 8px #10b98100}}
+#toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);background:#0f1a1e;border:1px solid #24343a;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:14px;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.ok{border-color:var(--em)}#toast.er{border-color:var(--er)}
+#spl{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;transition:opacity .5s,visibility .5s}
+#spl.x{opacity:0;visibility:hidden}
+#spl svg{width:92px;height:92px}#spl *{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.mt{display:none;padding:8px 18px;gap:8px;border-bottom:1px solid var(--bd)}
+.mt .b{flex:1}.mt .b.on{border-color:var(--em);color:var(--em2)}
+.lg{fill:none;stroke:url(#g);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){main{grid-template-columns:1fr}.mt{display:flex}main[data-v=in] .out,main[data-v=out] .inp{display:none}.tag{display:none}header{padding:10px 14px}.bar{padding:8px 14px}.b kbd{display:none}#sr{max-width:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#spl *{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+<div id="spl"><svg class="lg" viewBox="0 0 64 64"></svg></div>
+<header>
+<a class="brand" href="./" aria-label="JSONLENS home"><svg class="lg" viewBox="0 0 64 64"></svg><span class="wm">JSON<span>LENS</span></span></a>
+<span class="tag">See your data differently.</span><span class="sp1"></span>
+<a class="by" href="https://x.com/mrvyron" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.2 22H2l7.7-8.8L1.5 2h6.7l4.7 6.2L18.9 2zm-1.2 18h1.8L7.4 3.9H5.5L17.7 20z"/></svg>@mrvyron</a>
+</header>
+<div class="bar">
+<button class="b p" id="bF">Format <kbd>Ctrl ↵</kbd></button>
+<button class="b" id="bM">Minify <kbd>Alt M</kbd></button>
+<select class="b" id="ind" title="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="t">Tabs</option></select>
+<button class="b" id="bC">Copy <kbd>Alt C</kbd></button>
+<button class="b" id="bD">Download <kbd>Alt D</kbd></button>
+<span class="gap"></span>
+<button class="b" id="bO">Open file</button>
+<button class="b" id="bX">Load example</button>
+<button class="b" id="bE">Clear</button>
+<input type="file" id="fi" accept=".json,application/json,text/plain" hidden>
+</div>
+<div class="mt"><button class="b on" data-v="in">Input</button><button class="b" data-v="out">Output</button></div>
+<main data-v="in">
+<section class="pane inp"><div class="ph">Input</div>
+<div class="ew"><div id="gut">1</div><textarea id="ed" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste JSON here, or drop a .json file on this panel."></textarea></div></section>
+<section class="pane out"><div class="ph"><div class="tabs"><button class="on" data-t="tree">Tree</button><button data-t="fmt">Formatted</button></div>
+<button class="b" id="bEx" style="padding:3px 9px;font-size:12px">Expand</button><button class="b" id="bCo" style="padding:3px 9px;font-size:12px">Collapse</button>
+<input id="sr" type="search" placeholder="Search keys and values  (Ctrl K)" autocomplete="off"></div>
+<div id="res"></div>
+<div class="body" id="body">
+<div class="emp on" id="emp"><svg class="lg" viewBox="0 0 64 64"></svg><h3>Nothing to look at yet</h3><p>Paste some JSON on the left and it shows up here as a tree you can fold, search and copy from.</p><button class="b p" id="bX2">Try the example</button></div>
+<div class="errc" id="err"></div>
+<div id="tree" hidden></div>
+<div class="fv" id="fv"><div id="fg"></div><pre id="fp"></pre></div>
+</div></section>
+</main>
+<footer><span class="st" id="st"><i class="dot"></i><span id="stt">Waiting for input</span></span><span id="info"></span><span class="gap"></span><span>Built with curiosity by <a href="https://x.com/mrvyron" target="_blank" rel="noopener">Mr Vyron</a>.</span></footer>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),ed=$('#ed'),gut=$('#gut'),tree=$('#tree'),emp=$('#emp'),err=$('#err'),fv=$('#fv');
+const LG='<circle cx="28" cy="28" r="20" pathLength="1"/><path pathLength="1" d="M42.5 42.5 56 56"/><path pathLength="1" d="M25 19C21 19 21 22 21 25c0 2-1 3-2.5 3C20 28 21 29 21 31c0 3 0 6 4 6M31 19c4 0 4 3 4 6 0 2 1 3 2.5 3-1.5 0-2.5 1-2.5 3 0 3 0 6-4 6"/>';
+document.querySelectorAll('.lg').forEach(s=>s.innerHTML=LG);
+setTimeout(()=>$('#spl').classList.add('x'),1150);
+const EX={project:"JSONLENS",version:"1.0.0",released:true,tags:["json","viewer","offline"],author:{name:"Mr Vyron",links:{x:"https://x.com/mrvyron"}},stats:{stars:null,ratio:0.97,big:1.5e9},features:[{id:1,name:"Format",shortcut:"Ctrl+Enter"},{id:2,name:"Validate",catches:["trailing commas","single quotes","missing brackets"]},{id:3,name:"Search",scope:"keys and values"}],empty:{obj:{},arr:[]},quote:"Paste it. Read it. Move on."};
+let data,ok=false,root,nodes=0,depth=0,fmtKey='',tab='tree',gl=0,tm,toastT;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ind=()=>{const v=$('#ind').value;return v==='t'?'\t':+v};
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className='show '+(k||'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='',2300)}
+function gutter(){const t=ed.value;let c=1,i=-1;while((i=t.indexOf('\n',i+1))>-1)c++;if(c===gl)return;gl=c;let s='';for(let n=1;n<=c;n++)s+=n+'\n';gut.textContent=s}
+ed.addEventListener('scroll',()=>gut.scrollTop=ed.scrollTop);
+ed.addEventListener('input',()=>{gutter();clearTimeout(tm);tm=setTimeout(analyze,ed.value.length>400000?700:220)});
+function status(c,t,i){$('#st').className='st '+c;$('#stt').textContent=t;$('#info').textContent=i||''}
+function view(w){emp.classList.toggle('on',w==='emp');err.classList.toggle('on',w==='err');tree.hidden=!(w==='ok'&&tab==='tree');fv.classList.toggle('on',w==='ok'&&tab==='fmt')}
+function fmtBytes(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'}
+function analyze(){clearTimeout(tm);const t=ed.value;$('#res').classList.remove('on');fmtKey='';
+if(!t.trim()){ok=false;data=undefined;view('emp');status('','Waiting for input');return}
+try{data=JSON.parse(t)}catch(e){ok=false;showErr(e,t);return}
+ok=true;nodes=0;depth=0;const st=[[data,1]];
+while(st.length){const[v,d]=st.pop();nodes++;if(d>depth)depth=d;if(v&&typeof v==='object'){for(const k in v)st.push([v[k],d+1])}}
+status('ok','Valid JSON',`${fmtBytes(new Blob([t]).size)} · ${gl.toLocaleString()} lines · ${nodes.toLocaleString()} nodes · depth ${depth}`);
+buildTree();view('ok');if(tab==='fmt')showFmt()}
+function errPos(e,t){const m=e.message;let p=m.match(/position (\d+)/),l=m.match(/line (\d+) column (\d+)/);
+if(p)return+p[1];if(l){const L=t.split('\n');let o=0;for(let i=0;i<l[1]-1;i++)o+=L[i].length+1;return o+ +l[2]-1}
+return /end of (JSON|data)|Unexpected end/i.test(m)?t.length:0}
+function showErr(e,t){const pos=Math.min(errPos(e,t),t.length),pre=t.slice(0,pos),line=pre.split('\n').length,col=pos-pre.lastIndexOf('\n'),src=t.split('\n')[line-1]||'';
+const before=pre.trimEnd(),ch=t[pos]||'';let hint='Check the characters right around the marked spot.';
+if(/Unexpected end|end of (JSON|data)/i.test(e.message))hint='The text stops too early. A bracket or brace is probably still open.';
+else if(before.endsWith(',')&&(ch==='}'||ch===']'))hint='There is a comma after the last item. JSON does not allow that.';
+else if(ch==="'"||/'/.test(src.slice(Math.max(0,col-3),col+1)))hint='Strings and keys need double quotes, not single quotes.';
+else if(/[A-Za-z_$]/.test(ch)&&/[{,]\s*$/.test(before))hint='Keys must be wrapped in double quotes.';
+else if(/\/\/|\/\*/.test(src))hint='JSON has no comments. Remove the // or /* */ part.';
+else if(/Unexpected (non-whitespace|token)/i.test(e.message)&&/[}\]"\d]\s*$/.test(before))hint='Something is missing between two values, usually a comma.';
+const s=src.length>160?src.slice(Math.max(0,col-60),col+60):src,off=src.length>160?Math.min(col-1,60):col-1;
+err.innerHTML=`<h3>This isn’t valid JSON</h3><p>Line ${line}, column ${col}</p><pre>${esc(s)}\n${' '.repeat(Math.max(0,off))}^</pre><p>${hint}</p><p style="color:var(--mu);font-size:12.5px">Parser said: ${esc(e.message)}</p><button class="b" id="jmp" style="margin-top:8px">Jump to the error</button>`;
+$('#jmp').onclick=()=>{ed.focus();ed.setSelectionRange(pos,Math.min(pos+1,t.length));const y=(line-1)*20;ed.scrollTop=Math.max(0,y-80);$('main').dataset.v='in';syncTabs()};
+view('err');status('bad',`Error on line ${line}`,`column ${col}`)}
+/* tree */
+function kh(k){return k===null?'':typeof k==='number'?`<span class="ix">${k}</span><span class="co">:</span>`:`<span class="key">${esc(k)}</span><span class="co">:</span>`}
+function vh(v){if(v===null)return'<span class="z">null</span>';switch(typeof v){case'string':return`<span class="s">"${esc(v.length>300?v.slice(0,300)+'…':v)}"</span>`;case'number':return`<span class="nu">${v}</span>`;default:return`<span class="bo">${v}</span>`}}
+function mk(k,v,p){const w=document.createElement('div'),h=document.createElement('div');w.className='n';w._p=p;h.className='r';
+if(v===null||typeof v!=='object'){h.classList.add('l');h.innerHTML=kh(k)+vh(v);w.append(h);return w}
+const a=Array.isArray(v),ks=a?null:Object.keys(v),n=a?v.length:ks.length;
+h.innerHTML=`<i class="c"></i>${kh(k)}<span class="br">${a?'[':'{'}</span><span class="sm">${n?n+(a?(n===1?' item':' items'):(n===1?' key':' keys')):'empty'}</span><span class="br">${a?']':'}'}</span>`;
+const kd=document.createElement('div'),m=document.createElement('div');kd.className='k';m.className='mr';
+w._o={v,ks,n,shown:0,open:false};w._k=kd;w._m=m;w.append(h,kd,m);if(!n)h.querySelector('.c').style.visibility='hidden';return w}
+function more(w){const o=w._o,end=Math.min(o.n,o.shown+300),f=document.createDocumentFragment();
+for(let i=o.shown;i<end;i++){const k=o.ks?o.ks[i]:i;f.append(mk(k,o.v[k],w._p.concat(o.ks?k:i)))}
+o.shown=end;w._k.append(f);const r=o.n-end;w._m.style.display=r?'block':'none';w._m.innerHTML=r?`<button>Show ${Math.min(r,300)} more (${r.toLocaleString()} left)</button>`:''}
+function tog(w,force){const o=w._o;if(!o||!o.n)return;o.open=force===undefined?!o.open:force;w.classList.toggle('open',o.open);if(o.open&&!o.shown)more(w)}
+function buildTree(){tree.textContent='';root=mk(null,data,[]);tree.append(root);if(root._o){tog(root,true);if(root._o.n<=20)for(const c of root._k.children)tog(c,true)}}
+function expand(w,d){if(!w._o)return;tog(w,true);if(d>0)for(const c of w._k.children)expand(c,d-1)}
+tree.addEventListener('click',e=>{const t=e.target,w=t.closest('.n');if(!w)return;
+if(t.closest('.mr')){more(w);return}
+if(t.classList.contains('key')||t.classList.contains('ix')){const p=w._p.reduce((a,k)=>typeof k==='number'?a+`[${k}]`:/^[A-Za-z_$][\w$]*$/.test(k)?a+'.'+k:a+`[${JSON.stringify(k)}]`,'$');copy(p,'Path copied: '+p);return}
+if(t.closest('.r')&&w._o)tog(w)});
+$('#bEx').onclick=()=>{if(!ok)return;const big=nodes>8000;expand(root,big?2:200);if(big)toast('Large document, opened the first few levels only')};
+$('#bCo').onclick=()=>{if(ok){buildTree();$('#body').scrollTop=0}};
+function reveal(path){tab='tree';syncTabs();view('ok');let w=root;
+for(const s of path){if(!w._o)break;tog(w,true);const i=w._o.ks?w._o.ks.indexOf(s):s;while(w._o.shown<=i)more(w);w=w._k.children[i]}
+w.scrollIntoView({block:'center'});w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit')}
+/* search */
+let sT;$('#sr').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(search,200)});
+function search(){const q=$('#sr').value.trim().toLowerCase(),box=$('#res');if(!q||!ok){box.classList.remove('on');return}
+const hits=[],st=[{v:data,k:null,p:null}];let more=false;
+while(st.length){const e=st.pop(),v=e.v;const isO=v!==null&&typeof v==='object';
+let m=typeof e.k==='string'&&e.k.toLowerCase().includes(q);
+if(!isO&&!m)m=String(v).toLowerCase().includes(q);
+if(m){if(hits.length>=200){more=true;break}hits.push(e)}
+if(isO){if(Array.isArray(v)){for(let i=v.length-1;i>=0;i--)st.push({v:v[i],k:i,p:e})}else{const ks=Object.keys(v);for(let i=ks.length-1;i>=0;i--)st.push({v:v[ks[i]],k:ks[i],p:e})}}}
+let h=`<div class="h">${hits.length?hits.length+(more?'+':'')+' match'+(hits.length>1||more?'es':''):'No matches for “'+esc(q)+'”'}${more?' (showing the first 200)':''}</div>`;
+const paths=hits.map(e=>{const p=[];for(let x=e;x&&x.k!==null;x=x.p)p.unshift(x.k);return p});
+paths.forEach((p,i)=>{const v=hits[i].v,pv=v!==null&&typeof v==='object'?(Array.isArray(v)?'[…]':'{…}'):JSON.stringify(v);h+=`<div data-i="${i}"><span style="color:#7cc4ff">${esc(p.join('.')||'(root)')}</span><i>${esc(pv.length>70?pv.slice(0,70)+'…':pv)}</i></div>`});
+box.innerHTML=h;box.classList.add('on');box._p=paths}
+$('#res').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d)return;reveal($('#res')._p[+d.dataset.i]);$('#res').classList.remove('on');if(innerWidth<=860){$('main').dataset.v='out';syncTabs()}});
+/* formatted */
+function showFmt(){if(!ok)return;const k=ind()+'|'+tab;let txt=JSON.stringify(data,null,ind());let n=1,cut=txt.length,i=-1;
+while((i=txt.indexOf('\n',i+1))>-1){n++;if(n>5000){cut=i;break}}
+const shown=cut<txt.length,part=shown?txt.slice(0,cut):txt;
+$('#fp').innerHTML=esc(part).replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+\.?\d*(?:[eE][+-]?\d+)?/g,(m,s,c,b)=>s?(c?`<span class="key">${s}</span>${c}`:`<span class="s">${s}</span>`):b?`<span class="bo">${m}</span>`:m==='null'?'<span class="z">null</span>':`<span class="nu">${m}</span>`)+(shown?'\n\n':'');
+const c=Math.min(n,5000);let g='';for(let j=1;j<=c;j++)g+=j+'\n';$('#fg').textContent=g;
+if(shown)$('#fp').insertAdjacentHTML('beforeend','<span class="sm">… preview stops at 5,000 lines. Copy and Download still include everything.</span>')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;syncTabs();if(ok){view('ok');if(tab==='fmt')showFmt()}});
+$('#ind').onchange=()=>{if(ok&&tab==='fmt')showFmt()};
+function syncTabs(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('.mt .b').forEach(b=>b.classList.toggle('on',b.dataset.v===$('main').dataset.v))}
+document.querySelectorAll('.mt .b').forEach(b=>b.onclick=()=>{$('main').dataset.v=b.dataset.v;syncTabs()});
+/* actions */
+function ready(){if(!ed.value.trim()){toast('The editor is empty','er');return false}if(tm){analyze()}if(!ok){toast('Fix the error first, then try again','er');if(err.classList.contains('on'))$('#jmp')?.click();return false}return true}
+function setText(t){ed.value=t;gl=0;gutter();ed.scrollTop=0}
+function format(){if(!ready())return;const before=ed.value.length;setText(JSON.stringify(data,null,ind()));analyze();toast('Formatted','ok')}
+function minify(){if(!ready())return;const b=ed.value.length;setText(JSON.stringify(data));analyze();const a=ed.value.length;toast(b>a?`Minified, ${Math.round((1-a/b)*100)}% smaller`:'Minified','ok')}
+async function copy(t,m){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}toast(m||'Copied','ok')}
+function copyOut(){if(ready())copy(JSON.stringify(data,null,ind()),'Formatted JSON copied')}
+function download(){if(!ready())return;const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,ind())],{type:'application/json'})),a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');
+a.href=u;a.download=`jsonlens-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);toast('Download started','ok')}
+function example(){setText(JSON.stringify(EX,null,2));analyze();toast('Example loaded','ok')}
+function clearAll(){setText('');analyze();$('#sr').value='';ed.focus()}
+function loadFile(f){if(!f)return;if(f.size>60e6){toast('That file is over 60 MB, too big for a browser tab','er');return}const r=new FileReader();r.onload=()=>{setText(String(r.result));analyze();toast('Loaded '+f.name,'ok')};r.readAsText(f)}
+$('#bF').onclick=format;$('#bM').onclick=minify;$('#bC').onclick=copyOut;$('#bD').onclick=download;$('#bX').onclick=example;$('#bX2').onclick=example;$('#bE').onclick=clearAll;
+$('#bO').onclick=()=>$('#fi').click();$('#fi').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+['dragover','drop'].forEach(n=>ed.addEventListener(n,e=>{e.preventDefault();if(n==='drop')loadFile(e.dataTransfer.files[0])}));
+document.addEventListener('keydown',e=>{const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+if(c&&e.key==='Enter'){e.preventDefault();format()}
+else if(e.altKey&&k==='m'||e.altKey&&e.code==='KeyM'){e.preventDefault();minify()}
+else if(e.altKey&&e.code==='KeyC'){e.preventDefault();copyOut()}
+else if(e.altKey&&e.code==='KeyD'){e.preventDefault();download()}
+else if(c&&k==='k'){e.preventDefault();if(innerWidth<=860){$('main').dataset.v='out';syncTabs()}$('#sr').focus();$('#sr').select()}
+else if(e.key==='Escape'){$('#res').classList.remove('on');if(document.activeElement===$('#sr'))$('#sr').blur()}});
+gutter();
+</script>
+</body>
+</html>
